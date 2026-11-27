@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Accounts;
 
-use App\Services\AdminAccountService;
+use App\BLL\AdminAccountService;
 
 class SessionRevocationTest extends AccountTestCase
 {

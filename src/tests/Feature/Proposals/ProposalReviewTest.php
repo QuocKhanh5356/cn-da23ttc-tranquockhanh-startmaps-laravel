@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Proposals;
 
+use App\BLL\AdminPlaceService;
 use App\Models\User;
-use App\Services\AdminPlaceService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 

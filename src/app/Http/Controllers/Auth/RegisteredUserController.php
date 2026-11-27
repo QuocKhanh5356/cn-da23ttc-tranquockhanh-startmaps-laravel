@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\BLL\AccountService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\User;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -20,19 +17,9 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
-    public function store(RegisterRequest $request): RedirectResponse
+    public function store(RegisterRequest $request, AccountService $service): RedirectResponse
     {
-        $user = new User($request->safe()->only(['name', 'email']));
-        $user->password = Hash::make($request->validated('password'));
-        $user->role = 'user';
-        $user->is_active = true;
-
-        try {
-            $user->save();
-        } catch (UniqueConstraintViolationException $exception) {
-            // UNIQUE trong MySQL vẫn bảo vệ khi hai request đăng ký cùng lúc.
-            throw ValidationException::withMessages(['email' => 'Email này đã được đăng ký.']);
-        }
+        $user = $service->register($request->validated());
 
         event(new Registered($user));
         Auth::guard('web')->login($user);

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\BLL\ProposalService;
+use App\DAL\CategoryRepository;
+use App\DAL\ProposalRepository;
 use App\Http\Requests\ProposalIndexRequest;
 use App\Http\Requests\StoreProposalRequest;
-use App\Models\Category;
-use App\Models\Place;
-use App\Services\ProposalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -14,32 +14,19 @@ use Illuminate\View\View;
 
 class ProposalController extends Controller
 {
-    public function index(ProposalIndexRequest $request): View
+    public function index(ProposalIndexRequest $request, ProposalRepository $repository): View
     {
         $filters = array_merge(['q' => '', 'status' => 'all', 'sort' => 'latest'], $request->validated());
-        $query = Place::where('submitted_by', $request->user('web')->id);
-        $grouped = (clone $query)->select('status')->selectRaw('COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
-        $counts = ['total' => (int) $grouped->sum(), 'approved' => (int) ($grouped['approved'] ?? 0),
-            'pending' => (int) ($grouped['pending'] ?? 0), 'rejected' => (int) ($grouped['rejected'] ?? 0)];
-        if ($filters['status'] !== 'all') {
-            $query->where('status', $filters['status']);
-        }
-        if (($filters['q'] ?? '') !== '') {
-            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']).'%';
-            $query->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]);
-        }
-        $direction = $filters['sort'] === 'oldest' ? 'asc' : 'desc';
-        $places = $query->with('category')->orderBy('created_at', $direction)->orderBy('id', $direction)
-            ->paginate(10)->appends($request->safe()->only(['q', 'status', 'sort']));
+        ['places' => $places, 'counts' => $counts] = $repository->listing($request->user('web')->id, $filters);
 
-        return view('proposals.index', compact('places', 'counts', 'filters'));
+        return view('contributions.index', compact('places', 'counts', 'filters'));
     }
 
-    public function create(): View
+    public function create(CategoryRepository $repository): View
     {
-        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $categories = $repository->activeOptions();
 
-        return view('proposals.create', compact('categories'));
+        return view('contributions.create', compact('categories'));
     }
 
     public function store(StoreProposalRequest $request, ProposalService $service): RedirectResponse
@@ -57,10 +44,10 @@ class ProposalController extends Controller
         return redirect()->route('proposals.show', $place)->with('status', 'Đã gửi đề xuất. Admin sẽ kiểm tra trước khi công khai địa điểm.');
     }
 
-    public function show(Request $request, string $proposal): View
+    public function show(Request $request, string $proposal, ProposalRepository $repository): View
     {
-        $place = Place::where('submitted_by', $request->user('web')->id)->with(['category', 'images', 'moderationLogs'])->findOrFail($proposal);
+        $place = $repository->ownedDetail($request->user('web')->id, $proposal);
 
-        return view('proposals.show', compact('place'));
+        return view('contributions.show', compact('place'));
     }
 }

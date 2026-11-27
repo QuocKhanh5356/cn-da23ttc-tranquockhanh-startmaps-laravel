@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\PublicPlaces;
 
+use App\BLL\AdminAccountService;
+use App\BLL\AdminPlaceService;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\PlaceReview;
 use App\Models\User;
-use App\Services\AdminAccountService;
-use App\Services\AdminPlaceService;
 use App\Support\AccountRecordVersion;
 use App\Support\AdminRecordVersion;
 

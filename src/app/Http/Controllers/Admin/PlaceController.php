@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\BLL\AdminPlaceImagesService;
+use App\BLL\AdminPlaceService;
+use App\DAL\CategoryRepository;
+use App\DAL\PlaceRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PlaceImagesRequest;
 use App\Http\Requests\Admin\PlaceRequest;
 use App\Http\Requests\Admin\RecordActionRequest;
-use App\Models\Category;
 use App\Models\Place;
-use App\Services\AdminPlaceImagesService;
-use App\Services\AdminPlaceService;
 use App\Support\AdminRecordVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,9 @@ use Illuminate\View\View;
 
 class PlaceController extends Controller
 {
-    public function index(Request $request): View
+    public function __construct(private PlaceRepository $places, private CategoryRepository $categories) {}
+
+    public function index(Request $request, PlaceRepository $repository): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
@@ -28,37 +31,17 @@ class PlaceController extends Controller
             'status' => ['nullable', Rule::in(['approved', 'pending', 'rejected'])],
             'view' => ['nullable', Rule::in(['active', 'trash'])],
         ]);
-        $trash = ($filters['view'] ?? 'active') === 'trash';
-        $query = $trash ? Place::onlyTrashed() : Place::query();
-        if (($keyword = $filters['q'] ?? '') !== '') {
-            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword).'%';
-            $query->where(function ($query) use ($pattern): void {
-                $query->whereRaw("dia_diem.name LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("dia_diem.address LIKE ? ESCAPE '!'", [$pattern]);
-            });
-        }
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
 
-        return view('admin.places.index', [
-            'places' => $query->with(['category', 'images'])->orderByDesc('id')->paginate(12)->withQueryString(),
-            'categories' => Category::withCount(['places' => fn ($query) => $query->withTrashed()])->orderBy('name')->get(),
-            'trash' => $trash,
-            'trashCount' => Place::onlyTrashed()->count(),
-        ]);
+        return view('admin.places.index', $repository->listing($filters));
     }
 
     private function form(Place $place): View
     {
-        $place->load('images');
+        $this->places->loadImages($place);
 
         return view('admin.places.form', [
             'place' => $place,
-            'categories' => Category::orderBy('name')->get(['id', 'name', 'is_active']),
+            'categories' => $this->categories->options(),
             'revision' => $place->exists ? AdminRecordVersion::token($place) : null,
             'imageRevision' => $place->exists ? AdminPlaceImagesService::version($place) : null,
         ]);

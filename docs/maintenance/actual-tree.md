@@ -1,0 +1,139 @@
+# Cây thư mục sau tổ chức lại
+
+```text
+src/
+app/BLL/
+  AccountService.php
+  AdminAccountService.php
+  AdminCategoryService.php
+  AdminPlaceImagesService.php
+  AdminPlaceService.php
+  DatabaseAuditService.php
+  MapNavigationService.php
+  PlaceReviewService.php
+  ProposalReviewService.php
+  ProposalService.php
+app/DAL/
+  AccountRepository.php
+  CategoryRepository.php
+  PlaceRepository.php
+  PlaceReviewRepository.php
+  ProposalRepository.php
+  ProposalReviewRepository.php
+app/Models/
+  Category.php
+  ModerationLog.php
+  Place.php
+  PlaceImage.php
+  PlaceReview.php
+  User.php
+app/Http/Controllers/
+  AccountController.php
+  Admin/
+  Auth/
+  CategoryImageController.php
+  Controller.php
+  HomeController.php
+  MapNavigationController.php
+  PlaceImageController.php
+  PlaceReviewController.php
+  ProposalController.php
+  PublicCategoryController.php
+  PublicPlaceController.php
+app/Http/Requests/
+  Admin/
+  Auth/
+  ProposalIndexRequest.php
+  PublicPlacesRequest.php
+  ResetPasswordRequest.php
+  SendPasswordResetLinkRequest.php
+  StorePlaceReviewRequest.php
+  StoreProposalRequest.php
+  UpdateAvatarRequest.php
+resources/views/
+  accounts/
+  admin/
+  auth/
+  contributions/
+  errors/
+  home.blade.php
+  layouts/
+  partials/
+  places/
+  welcome.blade.php
+resources/js/
+  accounts/
+    account.js
+    saved.js
+  admin/
+    admin.js
+    contribution-review.js
+    place-editor.js
+  api/
+    categories.js
+    http.js
+    places.js
+  app.js
+  auth/
+    auth.js
+  categories/
+    category-icons.js
+    service-menu.js
+  contributions/
+    contribution-list.js
+    proposal-form.js
+  data/
+    demo-places.js
+    tra-vinh-area-outline.json
+    tra-vinh-city-boundary.json
+    tra-vinh-wards-boundaries.json
+    ward-boundaries-LICENSE.txt
+  map/
+    community-panels.js
+    directions.js
+    explore.js
+    map-rotation.js
+    navigation-markers.js
+    route-navigation.js
+    work-area.js
+  places/
+    detail-profile.js
+    place-reviews.js
+    verified-details.js
+  shared/
+    location-picker.js
+    rating-stars.js
+resources/css/
+  accounts/
+    account-settings.css
+    saved.css
+  admin/
+    admin-accounts.css
+    admin-management.css
+    admin-reviews.css
+    admin-services.css
+    admin.css
+    place-editor.css
+  app.css
+  auth/
+    auth-modern.css
+    auth.css
+  contributions/
+    contributions.css
+    proposals.css
+  map/
+    explore.css
+    map-shell.css
+    navigation.css
+    work-area.css
+  places/
+    places-api.css
+    user-reviews.css
+  shared/
+    horizontal-header.css
+    site.css
+routes/web.php
+config/
+database/
+tests/
+```

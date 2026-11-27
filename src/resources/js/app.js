@@ -1,12 +1,12 @@
 // Entry point duy nhất của Vite. Khởi tạo mã dành cho đúng trang.
 import 'bootstrap';
-import { initExplorePage } from './pages/explore.js';
-import { initAuthPage } from './pages/auth.js';
-import { initProposalPage } from './pages/proposals.js';
-import { initAdminPage } from './pages/admin.js';
-import { initSavedPage } from './pages/saved.js';
-import { initContributionsPage } from './pages/contributions.js';
-import { initAccountPage } from './pages/account.js';
+import { initExplorePage } from './map/explore.js';
+import { initAuthPage } from './auth/auth.js';
+import { initProposalPage } from './contributions/proposal-form.js';
+import { initAdminPage } from './admin/admin.js';
+import { initSavedPage } from './accounts/saved.js';
+import { initContributionsPage } from './contributions/contribution-list.js';
+import { initAccountPage } from './accounts/account.js';
 
 if (document.getElementById('map')) {
     initExplorePage();

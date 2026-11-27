@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\BLL\AdminAccountService;
+use App\DAL\AccountRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AccountStatusRequest;
 use App\Http\Requests\Admin\DeleteAccountRequest;
 use App\Models\User;
-use App\Services\AdminAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountManagementController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, AccountRepository $repository): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
@@ -26,22 +27,7 @@ class AccountManagementController extends Controller
             'managers_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'users_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
-        $query = User::query();
-        if (($q = $filters['q'] ?? '') !== '') {
-            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
-            $query->where(fn ($search) => $search->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]));
-        }
-        if (in_array($filters['role'] ?? 'all', ['user', 'admin'], true)) {
-            $query->where('role', $filters['role']);
-        }
-        if (in_array($filters['status'] ?? 'all', ['active', 'locked'], true)) {
-            $query->where('is_active', $filters['status'] === 'active');
-        }
-        $columns = ['id', 'name', 'email', 'role', 'is_active', 'auth_version', 'avatar_path', 'created_at'];
-        $managerAccounts = (clone $query)->where('role', 'admin')->orderByDesc('id')
-            ->paginate(15, $columns, 'managers_page')->withQueryString();
-        $userAccounts = (clone $query)->where('role', 'user')->orderByDesc('id')
-            ->paginate(15, $columns, 'users_page')->withQueryString();
+        ['managerAccounts' => $managerAccounts, 'userAccounts' => $userAccounts] = $repository->listing($filters);
 
         return view('admin.accounts.index', compact('managerAccounts', 'userAccounts'));
     }

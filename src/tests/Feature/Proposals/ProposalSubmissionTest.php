@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Proposals;
 
+use App\BLL\ProposalService;
 use App\Models\Place;
-use App\Services\ProposalService;
 use Illuminate\Database\QueryException;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;

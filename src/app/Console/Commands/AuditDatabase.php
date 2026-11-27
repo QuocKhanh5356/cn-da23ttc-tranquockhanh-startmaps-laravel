@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\DatabaseAuditService;
+use App\BLL\DatabaseAuditService;
 use Illuminate\Console\Command;
 use Throwable;
 
