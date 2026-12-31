@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PlaceImage;
+use App\Support\PlaceImagePath;
 use App\Support\TraVinhArea;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -20,14 +21,14 @@ class PlaceImageController extends Controller
             && $place->is_public && $place->category?->is_active
             && TraVinhArea::contains($place->latitude, $place->longitude);
         abort_unless($place && ($admin || $owner || $public), 404);
-        $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$image->mime_type] ?? null;
-        abort_unless($extension && preg_match('#^'.preg_quote((string) $place->id, '#').'/[a-f0-9-]{36}\.(jpg|png|webp)$#D', $image->path), 404);
+        $extension = PlaceImagePath::extensionForMime($image->mime_type);
+        abort_unless($extension && PlaceImagePath::isValid($image->path, $place->id), 404);
         $disk = Storage::disk('place_images');
         abort_unless($disk->exists($image->path), 404);
 
         return $disk->response($image->path, 'place-'.$place->id.'-'.$image->id.'.'.$extension, [
             'Content-Type' => $image->mime_type,
-            'Cache-Control' => 'private, no-store, max-age=0',
+            'Cache-Control' => 'private, max-age=3600',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
         ], 'inline');

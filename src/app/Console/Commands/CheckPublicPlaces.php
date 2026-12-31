@@ -16,11 +16,11 @@ class CheckPublicPlaces extends Command
     {
         $counts = [
             'places_not_deleted' => Place::count(),
-            'publicly_visible' => Place::publiclyVisible()->whereHas('category', fn ($query) => $query->where('is_active', true))->count(),
-            'pending' => Place::where('status', 'pending')->count(),
-            'approved_hidden' => Place::where('status', 'approved')->where('is_public', false)->count(),
+            'publicly_visible' => Place::publiclyVisible()->whereHas('category', fn ($query) => $query->where('dang_hoat_dong', true))->count(),
+            'pending' => Place::where('trang_thai', 'pending')->count(),
+            'approved_hidden' => Place::where('trang_thai', 'approved')->where('cong_khai', false)->count(),
             'trashed' => Place::onlyTrashed()->count(),
-            'active_categories' => Category::where('is_active', true)->count(),
+            'active_categories' => Category::where('dang_hoat_dong', true)->count(),
         ];
         if ($this->option('json')) {
             $this->line(json_encode($counts, JSON_THROW_ON_ERROR));

@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\BLL\MapNavigationService;
+use App\Services\MapNavigationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MapNavigationController extends Controller
 {
+    public function search(Request $request, MapNavigationService $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'max:200'],
+        ]);
+
+        return response()->json(['data' => $service->search($validated['q'])]);
+    }
+
     public function address(Request $request, MapNavigationService $service): JsonResponse
     {
         return response()->json(['data' => $service->address($request->validate($this->coordinateRules()))]);

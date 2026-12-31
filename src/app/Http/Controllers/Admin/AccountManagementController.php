@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\BLL\AdminAccountService;
-use App\DAL\AccountRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AccountStatusRequest;
 use App\Http\Requests\Admin\DeleteAccountRequest;
 use App\Models\User;
+use App\Repositories\AccountRepository;
+use App\Services\AdminAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,9 +27,9 @@ class AccountManagementController extends Controller
             'managers_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'users_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
-        ['managerAccounts' => $managerAccounts, 'userAccounts' => $userAccounts] = $repository->listing($filters);
+        ['accounts' => $accounts, 'counts' => $counts, 'displayCodes' => $displayCodes] = $repository->unifiedListing($filters);
 
-        return view('admin.accounts.index', compact('managerAccounts', 'userAccounts'));
+        return view('admin.accounts.index', compact('accounts', 'counts', 'displayCodes', 'filters'));
     }
 
     public function avatar(User $user): StreamedResponse

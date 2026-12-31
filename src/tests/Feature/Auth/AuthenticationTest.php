@@ -333,4 +333,19 @@ class AuthenticationTest extends AuthTestCase
         $this->delete("/saved/{$place->id}")->assertRedirect(route('account.saved'));
         $this->assertDatabaseCount('dia_diem_da_luu', 0);
     }
+
+    public function test_guest_navigation_only_shows_explore_and_member_navigation_requires_login(): void
+    {
+        $this->get('/?services=1')->assertOk()
+            ->assertSee('data-map-nav="home"', false)
+            ->assertDontSee('id="open-services"', false)
+            ->assertDontSee('data-map-nav="saved"', false)
+            ->assertDontSee('data-map-nav="contributions"', false);
+
+        $user = User::factory()->create();
+        $this->actingAs($user, 'web')->get('/')->assertOk()
+            ->assertSee('id="open-services"', false)
+            ->assertSee('data-map-nav="saved"', false)
+            ->assertSee('data-map-nav="contributions"', false);
+    }
 }

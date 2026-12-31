@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\BLL\AdminCategoryService;
-use App\DAL\CategoryRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Http\Requests\Admin\RecordActionRequest;
 use App\Models\Category;
+use App\Repositories\CategoryRepository;
+use App\Services\AdminCategoryService;
 use App\Support\AdminRecordVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

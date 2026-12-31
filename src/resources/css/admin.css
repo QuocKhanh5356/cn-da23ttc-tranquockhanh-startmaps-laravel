@@ -1,0 +1,7 @@
+/* Entry point CSS riêng cho khu vực Quản trị (/admin) và Đóng góp. */
+@import './admin/admin.css';
+@import './admin/admin-services.css';
+@import './admin/place-editor.css';
+@import './admin/admin-accounts.css';
+@import './admin/admin-reviews.css';
+@import './admin/admin-management.css';

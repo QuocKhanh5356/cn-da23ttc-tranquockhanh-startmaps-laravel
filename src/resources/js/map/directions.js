@@ -11,7 +11,8 @@ export function initDirections(map, openSidebar, searchDestination, getPadding, 
     const toggleHome = toggle.parentElement;
     const toggleIcon = toggle.querySelector('svg');
     const closeIcon = document.createElement('span');
-    closeIcon.textContent = '×';
+    closeIcon.className = 'cp-direction-close-icon';
+    closeIcon.innerHTML = '<svg class="cp-icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     closeIcon.setAttribute('aria-hidden', 'true');
     closeIcon.hidden = true;
     toggle.append(closeIcon);
@@ -43,6 +44,9 @@ export function initDirections(map, openSidebar, searchDestination, getPadding, 
         inputs[key].value = name;
         get('direction-results').replaceChildren();
         update();
+        if (!points.origin || !points.destination) {
+            map.setView(coordinates, 16, {animate: true});
+        }
         get('direction-status').textContent = key === 'origin' ? 'Đã chọn điểm đi. Tiếp tục chọn điểm đến.' : 'Đã chọn điểm đến.';
         active = 'destination';
         if (key === 'destination' && !points.origin && inputs.origin.value.trim() === 'Vị trí của bạn' && !waitingForLocation) locateOrigin();
@@ -89,20 +93,22 @@ export function initDirections(map, openSidebar, searchDestination, getPadding, 
         if (personalPanel) personalPanel.hidden = true;
         shell.classList.add('directions-open');
         get('directions-panel').hidden = false;
-        const logo = toggleIcon.cloneNode(true);
-        logo.removeAttribute('hidden');
         const label = document.createElement('span');
         label.className = 'visually-hidden';
         label.textContent = 'Chỉ đường';
-        get('sidebar-title').replaceChildren(logo, label);
+        get('sidebar-title').replaceChildren(label);
         get('open-results').setAttribute('aria-pressed', 'true');
         toggle.setAttribute('aria-label', 'Xóa bộ lọc và đóng bảng chỉ đường');
         toggleIcon.setAttribute('hidden', '');
         closeIcon.hidden = false;
-        if (matchMedia('(max-width: 760px)').matches) get('directions-panel').append(toggle);
-        else document.querySelector('.cp-sidebar-heading').append(toggle);
+        const cardHeader = get('directions-card-header');
+        if (cardHeader && matchMedia('(max-width: 760px)').matches) {
+            cardHeader.append(toggle);
+        } else {
+            get('directions-form').append(toggle);
+        }
         update();
-        if (focus && !matchMedia('(max-width: 760px)').matches) inputs.destination.focus();
+        if (focus) inputs.destination.focus();
     }
     function viewMap() {
         if (!matchMedia('(max-width: 760px)').matches) return;
@@ -197,6 +203,47 @@ export function initDirections(map, openSidebar, searchDestination, getPadding, 
         if (!shell.classList.contains('directions-open') || shell.classList.contains('panel-collapsed')) return;
         chooseMapPoint(active, [event.latlng.lat, event.latlng.lng]);
     });
+    function setStatus(text) {
+        const el = get('direction-status');
+        if (!el) return;
+        el.textContent = text || '';
+        el.hidden = !text;
+    }
+
+    async function searchMapAddresses(query, signal) {
+        const clean = query.trim();
+        if (!clean) return [];
+        try {
+            const params = new URLSearchParams({q: clean});
+            const payload = await requestJson('/api/map/search?' + params, {signal, timeout: 10000});
+            return Array.isArray(payload?.data) ? payload.data : [];
+        } catch (err) {
+            if (err?.name === 'AbortError') throw err;
+            return [];
+        }
+    }
+
+    function appendResultButtons(items, key, renderedKeys) {
+        const container = get('direction-results');
+        for (const place of items) {
+            const dedupe = `${Number(place.latitude).toFixed(4)},${Number(place.longitude).toFixed(4)}`;
+            if (renderedKeys.has(dedupe)) continue;
+            renderedKeys.add(dedupe);
+            const button = document.createElement('button');
+            button.type = 'button';
+            const title = document.createElement('strong');
+            title.textContent = place.name;
+            const address = document.createElement('span');
+            address.textContent = place.address;
+            button.append(title, address);
+            button.addEventListener('click', () => {
+                setStatus('');
+                choose(key, [place.latitude, place.longitude], place.name);
+            });
+            container.append(button);
+        }
+    }
+
     get('directions-form').addEventListener('submit', async event => {
         event.preventDefault();
         const key = active;
@@ -208,35 +255,32 @@ export function initDirections(map, openSidebar, searchDestination, getPadding, 
         }
         if (query === 'Vị trí của bạn' && key === 'origin') { locateOrigin(); return; }
         if (!query || query === 'Vị trí của bạn') { inputs[key].focus(); return; }
-        if (key === 'destination') {
-            sequence++;
-            controller?.abort();
-            get('direction-results').replaceChildren();
-            searchDestination(query);
-            return;
-        }
         controller?.abort();
         controller = new AbortController();
         const request = ++sequence;
+        const renderedKeys = new Set();
         get('direction-results').replaceChildren();
-        get('direction-status').textContent = 'Đang tìm địa điểm…';
+        setStatus('Đang tìm địa điểm…');
         try {
-            const {data} = await fetchPlaces({q: query}, {signal: controller.signal});
+            const [localRes, mapRes] = await Promise.allSettled([
+                fetchPlaces({q: query}, {signal: controller.signal}),
+                searchMapAddresses(query, controller.signal),
+            ]);
             if (request !== sequence) return;
-            get('direction-status').textContent = data.length ? 'Chọn một địa điểm bên dưới.' : 'Không có kết quả trong dữ liệu StartMap. Bạn có thể chọn điểm trên bản đồ.';
-            for (const place of data) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                const title = document.createElement('strong');
-                title.textContent = place.name;
-                const address = document.createElement('span');
-                address.textContent = place.address;
-                button.append(title, address);
-                button.addEventListener('click', () => choose(key, [place.latitude, place.longitude], place.name));
-                get('direction-results').append(button);
+            const mapData = mapRes.status === 'fulfilled' ? (mapRes.value || []) : [];
+            const localData = localRes.status === 'fulfilled' ? (localRes.value?.data || []) : [];
+
+            // Ưu tiên hiển thị cả địa chỉ bản đồ (cầu, đường, địa danh) lẫn địa điểm tiện ích
+            appendResultButtons(mapData, key, renderedKeys);
+            appendResultButtons(localData, key, renderedKeys);
+
+            if (renderedKeys.size > 0) {
+                setStatus('');
+            } else {
+                setStatus('Không tìm thấy địa điểm phù hợp. Bạn có thể chạm trực tiếp lên bản đồ để chọn.');
             }
         } catch (error) {
-            if (request === sequence && error.name !== 'AbortError') get('direction-status').textContent = 'Không tải được địa điểm. Vui lòng thử lại hoặc chọn trên bản đồ.';
+            if (request === sequence && error.name !== 'AbortError') setStatus('Không tải được địa điểm. Vui lòng thử lại hoặc chọn trên bản đồ.');
         }
     });
     return {show, hide, reset, chooseDestination: place => choose('destination', [place.latitude, place.longitude], place.name)};

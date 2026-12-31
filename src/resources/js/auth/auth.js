@@ -6,7 +6,9 @@ export function initAuthPage() {
         button.addEventListener('click', () => {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            button.textContent = show ? 'Ẩn' : 'Hiện';
+            if (!button.hasAttribute('aria-label')) {
+                button.textContent = show ? 'Ẩn' : 'Hiện';
+            }
             button.setAttribute('aria-pressed', String(show));
         });
     });

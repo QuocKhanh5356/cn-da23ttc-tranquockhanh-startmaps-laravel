@@ -31,6 +31,15 @@ export function initPlaceEditor() {
         files.forEach(file => transfer.items.add(file));
         input.files = transfer.files;
     };
+    const zoomVal = get('[data-crop-zoom-val]');
+    const updateZoomLabel = () => {
+        if (zoomVal) zoomVal.textContent = `${Math.round(Number(zoom.value) * 100)}%`;
+    };
+    const setZoom = value => {
+        zoom.value = String(Math.max(1, Math.min(3, value)).toFixed(2));
+        updateZoomLabel();
+        draw();
+    };
     function draw() {
         if (!picture) return;
         const scale = Math.max(640 / picture.naturalWidth, 640 / picture.naturalHeight) * Number(zoom.value);
@@ -47,7 +56,7 @@ export function initPlaceEditor() {
             const image = new Image(); image.src = sourceUrl;
             await image.decode();
             if (image.naturalWidth > 6000 || image.naturalHeight > 6000) throw new Error('Ảnh tối đa 6000 × 6000 pixel.');
-            picture = image; x = y = 0; zoom.value = 1; draw();
+            picture = image; x = y = 0; zoom.value = 1; updateZoomLabel(); draw();
             dialog.classList.toggle('is-avatar-crop', round);
             get('[data-crop-feedback]').textContent = '';
             dialog.showModal(); canvas.focus();
@@ -67,8 +76,15 @@ export function initPlaceEditor() {
     }
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeCrop(); });
     get('[data-crop-cancel]').addEventListener('click', () => closeCrop());
-    get('[data-crop-reset]').addEventListener('click', () => { x = y = 0; zoom.value = 1; draw(); });
-    zoom.addEventListener('input', draw);
+    get('[data-crop-reset]')?.addEventListener('click', () => { x = y = 0; zoom.value = 1; updateZoomLabel(); draw(); });
+    get('[data-crop-zoom-out]')?.addEventListener('click', () => setZoom(Number(zoom.value) - 0.1));
+    get('[data-crop-zoom-in]')?.addEventListener('click', () => setZoom(Number(zoom.value) + 0.1));
+    zoom.addEventListener('input', () => { updateZoomLabel(); draw(); });
+    canvas.addEventListener('wheel', event => {
+        if (!picture || busy) return;
+        event.preventDefault();
+        setZoom(Number(zoom.value) + (event.deltaY < 0 ? 0.08 : -0.08));
+    }, {passive: false});
     canvas.addEventListener('pointerdown', event => {
         if (busy || (event.pointerType === 'mouse' && event.button !== 0)) return;
         drag = {id: event.pointerId, x: event.clientX, y: event.clientY}; canvas.setPointerCapture(event.pointerId);

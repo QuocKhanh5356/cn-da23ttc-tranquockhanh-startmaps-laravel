@@ -19,7 +19,7 @@ class StoreProposalRequest extends FormRequest
             'address' => ['required', 'string', 'max:500'],
             'description' => ['nullable', 'string', 'max:5000'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 ().-]{6,28}[0-9]$/'],
-            'category_id' => ['required', 'integer', Rule::exists('loai_tien_ich', 'id')->where('is_active', true)],
+            'category_id' => ['required', 'integer', Rule::exists('loai_tien_ich', 'id')->where('dang_hoat_dong', true)],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'images' => ['nullable', 'array', 'list', 'max:3'],

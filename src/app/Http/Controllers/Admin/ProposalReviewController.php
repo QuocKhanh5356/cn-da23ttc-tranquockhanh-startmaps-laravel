@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\BLL\ProposalReviewService;
-use App\DAL\ProposalReviewRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RecordActionRequest;
 use App\Http\Requests\Admin\ReviewProposalRequest;
 use App\Models\Category;
 use App\Models\Place;
+use App\Repositories\ProposalReviewRepository;
+use App\Services\ProposalReviewService;
 use App\Support\AdminRecordVersion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +33,7 @@ class ProposalReviewController extends Controller
         $sort = $data['sort'] ?? 'newest';
         ['counts' => $counts, 'places' => $places, 'selected' => $selected] = $this->proposals->workspace($data, $request->except('page'));
         $revision = $selected ? AdminRecordVersion::token($selected) : null;
-        $categories = Category::orderBy('name')->get(['id', 'name']);
+        $categories = Category::orderBy('ten')->get(['id', 'ten']);
         $pendingCount = (int) ($counts['pending'] ?? 0);
 
         return view('admin.contributions.index', compact('places', 'status', 'sort', 'pendingCount', 'counts', 'categories', 'selected', 'revision'));
@@ -56,7 +56,7 @@ class ProposalReviewController extends Controller
             $status = $request->validated('review_status', 'pending');
             $next = $this->proposals->queueQuery($this->proposals->reviewQuery($filters), $status)->whereKeyNot($place->id);
             $direction = ($filters['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc';
-            $nextId = $next->orderBy($status === 'approved' ? 'reviewed_at' : 'created_at', $direction)->orderBy('id', $direction)->value('id');
+            $nextId = $next->orderBy($status === 'approved' ? 'ngay_duyet' : 'ngay_tao', $direction)->orderBy('id', $direction)->value('id');
 
             return to_route('admin.reviews.index', array_filter(array_merge($filters, ['status' => $status, 'selected' => $nextId]), fn ($value) => $value !== null && $value !== ''))
                 ->with('status', $request->input('decision') === 'approve' ? 'Đã duyệt đóng góp.' : 'Đã từ chối và lưu lý do cho người đóng góp.');

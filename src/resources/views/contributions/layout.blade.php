@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('page', 'proposal')
+@push('styles')
+    @vite(['resources/css/admin.css'])
+@endpush
 @section('content')
 <main class="cp-container cp-admin cp-proposals" id="main-content">
     @unless(View::hasSection('compact-proposal'))

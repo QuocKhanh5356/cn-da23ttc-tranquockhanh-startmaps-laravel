@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\BLL\AdminPlaceImagesService;
-use App\BLL\AdminPlaceService;
-use App\DAL\CategoryRepository;
-use App\DAL\PlaceRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PlaceImagesRequest;
 use App\Http\Requests\Admin\PlaceRequest;
 use App\Http\Requests\Admin\RecordActionRequest;
 use App\Models\Place;
+use App\Repositories\CategoryRepository;
+use App\Repositories\PlaceRepository;
+use App\Services\AdminPlaceImagesService;
+use App\Services\AdminPlaceService;
 use App\Support\AdminRecordVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ class PlaceController extends Controller
 {
     public function __construct(private PlaceRepository $places, private CategoryRepository $categories) {}
 
-    public function index(Request $request, PlaceRepository $repository): View
+    public function index(Request $request): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:200'],
@@ -32,7 +32,7 @@ class PlaceController extends Controller
             'view' => ['nullable', Rule::in(['active', 'trash'])],
         ]);
 
-        return view('admin.places.index', $repository->listing($filters));
+        return view('admin.places.index', $this->places->listing($filters));
     }
 
     private function form(Place $place): View
@@ -142,12 +142,13 @@ class PlaceController extends Controller
 
     public function destroy(RecordActionRequest $request, Place $place, AdminPlaceService $service): RedirectResponse|JsonResponse
     {
+        $categoryId = $place->category_id;
         $service->delete($place, $request->validated('revision'));
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Đã chuyển địa điểm vào thùng rác. Bạn có thể khôi phục trong Quản trị → Địa điểm.']);
+            return response()->json(['message' => 'Đã chuyển địa điểm vào thùng rác.']);
         }
 
-        return to_route('admin.places.index')->with('status', 'Đã chuyển địa điểm vào thùng rác.');
+        return to_route('admin.categories.index', ['category_id' => $categoryId])->with('status', 'Đã chuyển địa điểm vào thùng rác.');
     }
 
     public function restore(RecordActionRequest $request, Place $place, AdminPlaceService $service): RedirectResponse
@@ -162,5 +163,27 @@ class PlaceController extends Controller
         $service->forceDelete($place, $request->validated('revision'));
 
         return to_route('admin.places.index', ['view' => 'trash'])->with('status', 'Đã xóa vĩnh viễn địa điểm.');
+    }
+
+    public function restoreAll(AdminPlaceService $service): RedirectResponse
+    {
+        $trashed = Place::onlyTrashed()->get();
+        foreach ($trashed as $place) {
+            $service->restore($place, AdminRecordVersion::token($place));
+        }
+
+        return to_route('admin.places.index', ['view' => 'trash'])
+            ->with('status', $trashed->isEmpty() ? 'Thùng rác đang trống.' : "Đã khôi phục {$trashed->count()} địa điểm ở chế độ ẩn.");
+    }
+
+    public function emptyTrash(AdminPlaceService $service): RedirectResponse
+    {
+        $trashed = Place::onlyTrashed()->get();
+        foreach ($trashed as $place) {
+            $service->forceDelete($place, AdminRecordVersion::token($place));
+        }
+
+        return to_route('admin.places.index', ['view' => 'trash'])
+            ->with('status', $trashed->isEmpty() ? 'Thùng rác đang trống.' : "Đã xóa vĩnh viễn {$trashed->count()} địa điểm trong thùng rác.");
     }
 }

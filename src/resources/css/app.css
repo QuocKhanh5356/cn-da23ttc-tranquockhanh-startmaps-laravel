@@ -1,10 +1,9 @@
-/* Entry point CSS của Vite. */
+/* Entry point CSS trang người dùng & bản đồ (Vite). */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'leaflet/dist/leaflet.css';
 @import './shared/site.css';
 @import './auth/auth.css';
 @import './places/places-api.css';
-@import './admin/admin.css';
 @import './contributions/proposals.css';
 @import './map/navigation.css';
 @import './map/explore.css';
@@ -16,9 +15,4 @@
 @import './map/map-shell.css';
 @import './shared/horizontal-header.css';
 @import './map/work-area.css';
-@import './admin/admin-services.css';
-@import './admin/place-editor.css';
-@import './admin/admin-accounts.css';
-@import './admin/admin-reviews.css';
-@import './admin/admin-management.css';
 @import './places/user-reviews.css';

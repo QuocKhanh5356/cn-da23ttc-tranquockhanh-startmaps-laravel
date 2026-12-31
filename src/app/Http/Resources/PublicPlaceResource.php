@@ -13,7 +13,7 @@ class PublicPlaceResource extends JsonResource
         return [
             'id' => (int) $this->id,
             'name' => $this->name,
-            'review_summary' => ['count' => (int) $this->reviews_count, 'average' => $this->reviews_avg_rating === null ? null : round((float) $this->reviews_avg_rating, 1)],
+            'review_summary' => ['count' => (int) $this->reviews_count, 'average' => $this->reviews_avg_so_sao === null ? null : round((float) $this->reviews_avg_so_sao, 1)],
             'address' => $this->address,
             'latitude' => (float) $this->latitude,
             'longitude' => (float) $this->longitude,
@@ -34,6 +34,7 @@ class PublicPlaceResource extends JsonResource
             ])->values()),
             'description' => $this->when($request->routeIs('public.places.show'), fn () => $this->description),
             'source_url' => $this->when($request->routeIs('public.places.show'), fn () => $this->source_url),
+            'is_saved' => $this->when($request->routeIs('public.places.show'), fn () => (bool) $request->user('web')?->savedPlaces()->whereKey($this->id)->exists()),
         ];
     }
 }

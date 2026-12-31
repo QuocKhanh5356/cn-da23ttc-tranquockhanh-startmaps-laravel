@@ -2,6 +2,30 @@ import {Modal} from 'bootstrap';
 
 export function initAccountPage() {
     const get = id => document.getElementById(id);
+    const currentEmail = get('account-current-email');
+    const newEmail = get('account-email');
+    const saveEmail = get('account-email-save');
+    if (currentEmail && newEmail && saveEmail) {
+        const toggleEmail = () => {
+            const val = newEmail.value.trim().toLowerCase();
+            saveEmail.disabled = !val || val === currentEmail.value.trim().toLowerCase() || !newEmail.checkValidity();
+        };
+        newEmail.addEventListener('input', toggleEmail);
+        toggleEmail();
+    }
+
+    const curPwd = get('account-current-password');
+    const newPwd = get('account-new-password');
+    const confPwd = get('account-password-confirmation');
+    const savePwd = get('account-password-save');
+    if (curPwd && newPwd && confPwd && savePwd) {
+        const togglePwd = () => {
+            savePwd.disabled = !curPwd.value || newPwd.value.length < 8 || confPwd.value !== newPwd.value;
+        };
+        [curPwd, newPwd, confPwd].forEach(el => el.addEventListener('input', togglePwd));
+        togglePwd();
+    }
+
     const input = get('account-avatar'), editor = get('avatar-editor');
     if (!input || !editor) return;
     document.querySelectorAll('[data-avatar-picker]').forEach(button => {
@@ -10,26 +34,20 @@ export function initAccountPage() {
     input.setAttribute('aria-describedby', 'avatar-feedback');
     const modal = Modal.getOrCreateInstance(editor);
     const canvas = get('avatar-canvas'), context = canvas.getContext('2d');
-    const zoom = get('avatar-zoom'), rotation = get('avatar-rotation');
+    const zoom = get('avatar-zoom');
     let picture, url, x = 0, y = 0, drag, saving = false, sequence = 0;
     function draw() {
         if (!picture) return;
-        const angle = Number(rotation.value) * Math.PI / 180;
-        const extent = 512 * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)));
-        const scale = Math.max(extent / picture.naturalWidth, extent / picture.naturalHeight) * Number(zoom.value);
-        const maxX = Math.max(0, (picture.naturalWidth * scale - extent) / 2), maxY = Math.max(0, (picture.naturalHeight * scale - extent) / 2);
+        const scale = Math.max(512 / picture.naturalWidth, 512 / picture.naturalHeight) * Number(zoom.value);
+        const maxX = Math.max(0, (picture.naturalWidth * scale - 512) / 2), maxY = Math.max(0, (picture.naturalHeight * scale - 512) / 2);
         x = Math.max(-maxX, Math.min(maxX, x)); y = Math.max(-maxY, Math.min(maxY, y));
         context.setTransform(1, 0, 0, 1, 0, 0); context.fillStyle = '#fff'; context.fillRect(0, 0, 512, 512);
-        context.translate(256, 256); context.rotate(angle); context.translate(x, y); context.scale(scale, scale);
+        context.translate(256 + x, 256 + y); context.scale(scale, scale);
         context.drawImage(picture, -picture.naturalWidth / 2, -picture.naturalHeight / 2);
         get('avatar-zoom-value').textContent = `${Math.round(Number(zoom.value) * 100)}%`;
-        get('avatar-rotation-value').textContent = `${rotation.value}°`;
     }
-    function move(dx, dy) {
-        const a = Number(rotation.value) * Math.PI / 180;
-        x += Math.cos(a) * dx + Math.sin(a) * dy; y += -Math.sin(a) * dx + Math.cos(a) * dy; draw();
-    }
-    function reset() { zoom.value = 1; rotation.value = 0; x = y = 0; draw(); }
+    function move(dx, dy) { x += dx; y += dy; draw(); }
+    function reset() { zoom.value = 1; x = y = 0; draw(); }
     input.addEventListener('change', async () => {
         const file = input.files[0];
         if (!file || saving) return;
@@ -49,11 +67,13 @@ export function initAccountPage() {
         }
         input.value = '';
     });
-    zoom.addEventListener('input', draw); rotation.addEventListener('input', draw);
-    for (const [id, delta] of [['avatar-left', -90], ['avatar-right', 90]]) {
-        get(id).addEventListener('click', () => { rotation.value = ((Number(rotation.value) + delta + 540) % 360) - 180; draw(); });
+    zoom.addEventListener('input', draw);
+    for (const [id, delta] of [['avatar-zoom-out', -0.15], ['avatar-zoom-in', 0.15]]) {
+        get(id)?.addEventListener('click', () => {
+            zoom.value = String(Math.max(1, Math.min(3, +(Number(zoom.value) + delta).toFixed(2))));
+            draw();
+        });
     }
-    get('avatar-reset').addEventListener('click', reset);
     canvas.addEventListener('pointerdown', e => {
         if (saving || (e.pointerType === 'mouse' && e.button !== 0)) return;
         drag = {id: e.pointerId, x: e.clientX, y: e.clientY}; canvas.setPointerCapture(e.pointerId);
@@ -91,10 +111,23 @@ export function initAccountPage() {
             document.querySelectorAll('[data-account-avatar], .cp-profile-avatar').forEach(slot => {
                 const image = new Image(); image.alt = slot.hasAttribute('data-account-avatar') ? 'Ảnh đại diện của bạn' : ''; image.src = result.url; slot.replaceChildren(image);
             });
-            get('avatar-feedback').textContent = 'Đã lưu ảnh đại diện.'; get('avatar-feedback').hidden = false; saving = false; modal.hide();
+            const feedbackEl = get('avatar-feedback');
+            if (feedbackEl) { feedbackEl.textContent = ''; feedbackEl.hidden = true; }
+            document.querySelectorAll('.cp-avatar-toast').forEach(node => node.remove());
+            const toast = document.createElement('div');
+            toast.className = 'cp-flash cp-avatar-toast';
+            toast.setAttribute('role', 'status');
+            toast.textContent = 'Đã lưu ảnh đại diện.';
+            document.body.append(toast);
+            setTimeout(() => {
+                toast.style.transition = 'opacity .3s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 320);
+            }, 5000);
+            saving = false; modal.hide();
         } catch (error) {
             feedback.textContent = error instanceof TypeError ? 'Mất kết nối. Tải lại trang để kiểm tra ảnh trước khi thử lại.' : error.message; feedback.hidden = false;
-        } finally { saving = false; get('avatar-controls').disabled = false; get('avatar-save').disabled = false; get('avatar-save').textContent = 'Lưu ảnh đại diện'; }
+        } finally { saving = false; get('avatar-controls').disabled = false; get('avatar-save').disabled = false; get('avatar-save').textContent = 'Lưu ảnh'; }
     });
     window.addEventListener('pagehide', () => { if (url) URL.revokeObjectURL(url); });
 }

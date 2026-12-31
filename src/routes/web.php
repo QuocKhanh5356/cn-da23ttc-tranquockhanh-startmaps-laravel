@@ -20,6 +20,7 @@ use App\Http\Controllers\PublicPlaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/api/map/search', [MapNavigationController::class, 'search'])->middleware('throttle:30,1,map-search:')->name('map.search');
 Route::get('/api/map/address', [MapNavigationController::class, 'address'])->middleware('throttle:30,1,map-address:')->name('map.address');
 Route::get('/api/map/route', [MapNavigationController::class, 'route'])->middleware('throttle:30,1,map-route:')->name('map.route');
 Route::get('/api/categories', [PublicCategoryController::class, 'index'])
@@ -36,6 +37,8 @@ Route::get('/service-images/{category}', [CategoryImageController::class, 'show'
 Route::middleware('guest:web')->group(function (): void {
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:5,1,password-reset-email:')->name('password.email');
+    Route::get('/forgot-password/verify', [PasswordResetController::class, 'showVerifyForm'])->name('password.verify');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verifyOtp'])->middleware('throttle:10,1,password-reset-otp:')->name('password.verify.submit');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->where('token', '[A-Za-z0-9]{1,128}')->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:10,1,password-reset:')->name('password.update');
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
@@ -50,6 +53,8 @@ Route::middleware('auth:web')->group(function (): void {
     Route::post('/api/places/{place}/reviews', [PlaceReviewController::class, 'store'])->whereNumber('place')->middleware('throttle:10,1,place-review:')->name('place-reviews.store');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+    Route::patch('/account/email', [AccountController::class, 'updateEmail'])->middleware('throttle:10,1,account-email:')->name('account.email.update');
+    Route::patch('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,1,account-password:')->name('account.password.update');
     Route::get('/account/avatar', [AccountController::class, 'avatar'])->name('account.avatar');
     Route::post('/account/avatar', [AccountController::class, 'updateAvatar'])->middleware('throttle:20,1,avatar:')->name('account.avatar.update');
     Route::get('/saved', [AccountController::class, 'saved'])->name('account.saved');
@@ -60,6 +65,8 @@ Route::middleware('auth:web')->group(function (): void {
     Route::get('/proposals/create', [ProposalController::class, 'create'])->name('proposals.create');
     Route::post('/proposals', [ProposalController::class, 'store'])->middleware('throttle:10,1,proposal:')->name('proposals.store');
     Route::get('/my-proposals/{proposal}', [ProposalController::class, 'show'])->whereNumber('proposal')->name('proposals.show');
+    Route::post('/my-proposals/{proposal}/images', [ProposalController::class, 'updateImages'])->whereNumber('proposal')->name('proposals.images');
+    Route::delete('/my-proposals/{proposal}', [ProposalController::class, 'destroy'])->whereNumber('proposal')->name('proposals.destroy');
 
     // Mọi chức năng quản trị bổ sung sau này phải đặt trong nhóm này.
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): void {
@@ -67,6 +74,8 @@ Route::middleware('auth:web')->group(function (): void {
         Route::get('/places/{place}/explore-actions', [PlaceController::class, 'exploreActions'])->whereNumber('place')->name('places.explore-actions');
         Route::post('/places/{place}/images', [PlaceController::class, 'images'])->whereNumber('place')->middleware('throttle:20,1,admin-images:')->name('places.images');
         Route::patch('/places/{place}/visibility', [PlaceController::class, 'visibility'])->name('places.visibility');
+        Route::patch('/places/trash/restore-all', [PlaceController::class, 'restoreAll'])->name('places.restore-all');
+        Route::delete('/places/trash/empty', [PlaceController::class, 'emptyTrash'])->name('places.empty-trash');
         Route::patch('/places/{place}/restore', [PlaceController::class, 'restore'])->withTrashed()->name('places.restore');
         Route::delete('/places/{place}/permanent', [PlaceController::class, 'forceDestroy'])->whereNumber('place')->withTrashed()->name('places.force-destroy');
         Route::get('/accounts', [AccountManagementController::class, 'index'])->name('accounts.index');

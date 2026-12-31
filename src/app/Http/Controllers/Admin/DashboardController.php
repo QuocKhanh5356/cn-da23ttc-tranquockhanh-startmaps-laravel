@@ -9,6 +9,6 @@ class DashboardController extends Controller
 {
     public function index(): RedirectResponse
     {
-        return to_route('admin.reviews.index');
+        return to_route('admin.accounts.index');
     }
 }

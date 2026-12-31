@@ -26,7 +26,7 @@ class CategoryRequest extends AdminFormRequest
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:100', $this->utf8()],
-            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('loai_tien_ich', 'slug')->ignore($category)],
+            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('loai_tien_ich', 'duong_dan_tinh')->ignore($category)],
             'description' => ['nullable', 'string', 'max:1000', $this->utf8()],
             'avatar' => ['nullable', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
             'is_active' => ['required', 'boolean'],

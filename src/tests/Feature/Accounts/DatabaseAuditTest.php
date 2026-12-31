@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Accounts;
 
-use App\BLL\DatabaseAuditService;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
+use App\Services\DatabaseAuditService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

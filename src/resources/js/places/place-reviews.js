@@ -21,7 +21,7 @@ export function initUserReviews() {
     function render(result, hydrate) {
         summary.replaceChildren();
         const score = document.createElement('div'); score.className = 'cp-user-review-score';
-        score.append(node('strong', result.summary.average === null ? '—' : result.summary.average.toLocaleString('vi-VN')), stars(result.summary.average || 0), node('span', result.summary.count ? `${result.summary.count} đánh giá trên StartMap` : 'Chưa có đánh giá trên StartMap'));
+        score.append(node('strong', result.summary.average === null ? '—' : result.summary.average.toLocaleString('vi-VN')), stars(result.summary.average || 0), node('span', result.summary.count ? `${result.summary.count} đánh giá trên StartMaps` : 'Chưa có đánh giá trên StartMaps'));
         summary.append(score);
         if (result.summary.count) {
             const bars = document.createElement('div'); bars.className = 'cp-user-review-bars';

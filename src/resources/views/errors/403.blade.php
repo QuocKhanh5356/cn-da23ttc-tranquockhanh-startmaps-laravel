@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Không có quyền truy cập | StartMap')
+@section('title', 'Không có quyền truy cập | StartMaps')
 @section('content')
 <main class="cp-container cp-account-main" id="main-content">
     <section class="cp-account-card">

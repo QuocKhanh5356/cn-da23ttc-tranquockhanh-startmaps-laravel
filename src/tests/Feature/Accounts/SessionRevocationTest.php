@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Accounts;
 
-use App\BLL\AdminAccountService;
+use App\Services\AdminAccountService;
 
 class SessionRevocationTest extends AccountTestCase
 {
@@ -45,7 +45,10 @@ class SessionRevocationTest extends AccountTestCase
     public function test_login_after_unlock_stamps_new_version_and_allows_account(): void
     {
         $this->cycleStatus();
-        $this->post('/login', ['email' => $this->target->email, 'password' => 'password'])->assertSessionHasNoErrors()->assertSessionHas('auth_version', 2)->assertRedirect('/account');
+        $this->post('/login', ['email' => $this->target->email, 'password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('auth_version', 2)
+            ->assertRedirect(route('home'));
         $this->get('/account')->assertOk();
         $this->assertAuthenticatedAs($this->target);
     }

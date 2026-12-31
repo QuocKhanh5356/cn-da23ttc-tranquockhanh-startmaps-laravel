@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Accounts;
 
-use App\BLL\AdminAccountService;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
+use App\Services\AdminAccountService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;

@@ -1,6 +1,16 @@
 import L from 'leaflet';
 
 export function initReviewWorkspace() {
+    // Trang duyệt riêng cũng dùng quy tắc bắt buộc nhập lý do khi từ chối.
+    const decision = document.getElementById('decision');
+    function updateDecision() {
+        const reject = decision.value === 'reject';
+        document.getElementById('reason').required = reject;
+        document.getElementById('publish-option').hidden = reject;
+        document.querySelector('#publish-option input').disabled = reject;
+    }
+    if (decision) { decision.addEventListener('change', updateDecision); updateDecision(); }
+
     const workspace = document.querySelector('.cp-review-workspace');
     if (!workspace) return;
     workspace.querySelector('[data-review-sort]')?.addEventListener('change', event => event.target.form.requestSubmit());

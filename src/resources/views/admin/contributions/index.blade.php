@@ -1,12 +1,11 @@
 @extends('admin.layout')
-@section('title', 'Duyệt đóng góp | StartMap')
+@section('title', 'Duyệt đóng góp | StartMaps')
 @section('admin-title', 'Duyệt đóng góp')
 @section('hide-admin-heading', '1')
 @section('page', 'admin-reviews')
 @section('admin-content')
 <div class="cp-review-workspace">
     <section class="cp-admin-card cp-review-toolbar">
-        <h2>Duyệt đóng góp</h2>
         <nav class="cp-review-tabs" aria-label="Trạng thái đóng góp">
             @foreach (['pending' => 'Chờ duyệt', 'approved' => 'Đã duyệt', 'rejected' => 'Từ chối', 'all' => 'Tất cả'] as $key => $label)
             <a href="{{ route('admin.reviews.index', array_merge(request()->only('q', 'category_id', 'sort'), ['status' => $key])) }}" @class(['is-active' => $status === $key]) @if($status === $key) aria-current="page" @endif>{{ $label }}<span>{{ $counts[$key] ?? 0 }}</span></a>

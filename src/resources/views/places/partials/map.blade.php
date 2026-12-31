@@ -15,7 +15,7 @@
         <div class="cp-map-canvas">
             <div id="map" aria-label="Bản đồ địa điểm công khai, có thể đánh dấu vùng làm việc hình tròn"></div>
             <p id="location-status" class="cp-location-status" role="status" aria-live="polite" hidden></p>
-            <button type="button" id="locate-me" class="cp-fit-points" aria-label="Xem vị trí hiện tại của tôi" title="Vị trí của tôi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></button>
+            <button type="button" id="locate-me" class="cp-fit-points" aria-label="Xem vị trí hiện tại của tôi" title="Vị trí của tôi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>
     </div>
 </section>

@@ -18,7 +18,7 @@ class PlaceImagesRequest extends AdminFormRequest
             'photo_editor' => ['sometimes', 'accepted'],
             'avatar' => array_merge(['nullable'], array_values(array_diff($fileRules, ['required']))),
             'remove_images' => ['nullable', 'array', 'list', 'max:4'],
-            'remove_images.*' => ['required', 'integer', 'distinct', Rule::exists('anh_dia_diem', 'id')->where('place_id', $this->route('place')?->id ?? 0)],
+            'remove_images.*' => ['required', 'integer', 'distinct', Rule::exists('anh_dia_diem', 'id')->where('ma_dia_diem', $this->route('place')?->id ?? 0)],
         ];
     }
 

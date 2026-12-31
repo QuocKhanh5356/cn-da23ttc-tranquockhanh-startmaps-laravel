@@ -23,7 +23,7 @@ docker compose up -d --build
 
 Ứng dụng: `http://127.0.0.1:8080`.
 
-Trên máy phát triển ngày 12/11/2026, `localhost:8080` trả về Apache của XAMPP, còn `127.0.0.1:8080` trả về ứng dụng Docker. Khi demo hãy dùng địa chỉ IPv4 trên; xem kết quả kiểm tra trong `docs/Tien_do_tuan3_20261112.md` ở thư mục gốc dự án.
+Trên máy phát triển ngày 12/11/2026, `localhost:8080` trả về Apache của XAMPP, còn `127.0.0.1:8080` trả về ứng dụng Docker. Khi demo hãy dùng địa chỉ IPv4 trên.
 
 phpMyAdmin (tùy chọn):
 
@@ -98,4 +98,4 @@ Backend chỉ cho khách đọc địa điểm khi đồng thời:
 
 ## 8. Tài liệu
 
-Xem thư mục `docs/` để đọc ERD, từ điển dữ liệu và thiết kế tổng thể. Dữ liệu `[MINH HỌA]` chỉ dùng để kiểm thử; khi bàn giao cần thay/bổ sung bằng dữ liệu khảo sát đã xác minh.
+Dữ liệu `[MINH HỌA]` chỉ dùng để kiểm thử; khi bàn giao cần thay/bổ sung bằng dữ liệu khảo sát đã xác minh.

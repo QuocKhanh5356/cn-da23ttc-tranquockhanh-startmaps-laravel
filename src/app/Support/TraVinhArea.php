@@ -25,8 +25,8 @@ class TraVinhArea
         }
         $boxes = array_column($features, 'bbox');
         [$west, $south, $east, $north] = [min(array_column($boxes, 0)), min(array_column($boxes, 1)), max(array_column($boxes, 2)), max(array_column($boxes, 3))];
-        $query->whereBetween('dia_diem.longitude', [$west, $east])
-            ->whereBetween('dia_diem.latitude', [$south, $north]);
+        $query->whereBetween('dia_diem.kinh_do', [$west, $east])
+            ->whereBetween('dia_diem.vi_do', [$south, $north]);
 
         if ($query->getConnection()->getDriverName() === 'sqlite') {
             $query->getConnection()->getPdo()->sqliteCreateFunction(
@@ -34,13 +34,26 @@ class TraVinhArea
                 fn (float $latitude, float $longitude, string $selected): int => (int) self::contains($latitude, $longitude, $selected),
                 3,
             );
-            $query->whereRaw('tra_vinh_area_contains(dia_diem.latitude, dia_diem.longitude, ?) = 1', [$region ?? 'all']);
+            $query->whereRaw('tra_vinh_area_contains(dia_diem.vi_do, dia_diem.kinh_do, ?) = 1', [$region ?? 'all']);
         } else {
-            $query->where(function (Builder $area) use ($features): void {
-                foreach ($features as $feature) {
-                    $area->orWhereRaw('ST_Intersects(ST_GeomFromGeoJSON(?, 1, 0), POINT(dia_diem.longitude, dia_diem.latitude))', [
-                        json_encode($feature['geometry'], JSON_THROW_ON_ERROR),
-                    ]);
+            $wkts = [];
+            foreach ($features as $feature) {
+                $geometry = $feature['geometry'];
+                $polygons = ($geometry['type'] ?? '') === 'MultiPolygon'
+                    ? $geometry['coordinates']
+                    : [$geometry['coordinates']];
+                foreach ($polygons as $polygon) {
+                    $rings = [];
+                    foreach ($polygon as $ring) {
+                        $points = array_map(static fn (array $coord): string => $coord[0].' '.$coord[1], $ring);
+                        $rings[] = '('.implode(',', $points).')';
+                    }
+                    $wkts[] = 'POLYGON('.implode(',', $rings).')';
+                }
+            }
+            $query->where(function (Builder $area) use ($wkts): void {
+                foreach ($wkts as $wkt) {
+                    $area->orWhereRaw('ST_Intersects(ST_GeomFromText(?), POINT(dia_diem.kinh_do, dia_diem.vi_do))', [$wkt]);
                 }
             });
         }

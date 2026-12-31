@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\DAL\PlaceRepository;
 use App\Http\Requests\PublicPlacesRequest;
 use App\Http\Resources\PublicPlaceResource;
+use App\Repositories\PlaceRepository;
 use Illuminate\Http\JsonResponse;
 
 class PublicPlaceController extends Controller

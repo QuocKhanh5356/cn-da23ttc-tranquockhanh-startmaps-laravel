@@ -3,6 +3,8 @@ export function initServiceMenu() {
     const menu = document.getElementById('services-panel');
     const closeButton = document.getElementById('close-services');
     const shell = document.querySelector('.cp-map-app');
+    if (!button) return {open() {}, close() {}, resume() {}};
+
     button.setAttribute('aria-controls', 'services-panel');
     button.setAttribute('aria-expanded', 'false');
     function close(restoreFocus = true) {
@@ -30,13 +32,13 @@ export function initServiceMenu() {
         });
         button.classList.add('is-active');
         button.setAttribute('aria-current', 'page');
-        if (focus) (menu.querySelector('.cp-category-chip') || closeButton).focus();
+        if (focus) (menu.querySelector('.cp-category-chip') || closeButton)?.focus();
     }
     button.addEventListener('click', event => {
         event.preventDefault();
         if (menu.hidden) open(); else close();
     });
-    closeButton.addEventListener('click', () => close());
+    closeButton?.addEventListener('click', () => close());
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || menu.hidden) return;
         if (shell.classList.contains('community-detail-open')) return;

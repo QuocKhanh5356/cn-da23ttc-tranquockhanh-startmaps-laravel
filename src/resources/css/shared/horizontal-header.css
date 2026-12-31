@@ -1,30 +1,39 @@
+@font-face {
+    font-family: 'Roboto Bold';
+    src: url('./fonts/roboto-bold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
 .cp-shell { --rail: 0px; --topbar: 76px; padding: var(--topbar) 0 0; }
-.cp-shell .cp-header { inset: 0 0 auto; width: 100%; height: var(--topbar); border: 0; border-bottom: 1px solid #236884; background: linear-gradient(108deg,#26658d,#28758e 58%,#26788f); box-shadow: 0 3px 14px #15456614; }
+.cp-shell .cp-header { --cp-header-button-ink: #15536d; inset: 0 0 auto; width: 100%; height: var(--topbar); border: 0; border-bottom: 1px solid #236884; background: linear-gradient(108deg,#26658d,#28758e 58%,#26788f); box-shadow: 0 3px 14px #15456614; }
 .cp-shell .cp-header::before { content: ''; position: absolute; inset: 0; background: url('../../../public/auth-map-lines.svg') center / 1100px auto; opacity: .25; pointer-events: none; }
 .cp-shell .cp-nav { position: relative; width: 100%; max-width: none; min-height: var(--topbar); height: 100%; display: flex; flex-direction: row; align-items: center; gap: 28px; padding: 0 28px; }
-.cp-horizontal-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; width: 218px; height: 70px; border-radius: 8px; }
+.cp-horizontal-brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; width: auto; height: 70px; border-radius: 8px; text-decoration: none; }
 .cp-horizontal-brand .cp-brand-symbol { display: block; width: 44px; height: 44px; flex-shrink: 0; }
-.cp-brand-name { display: flex; align-items: center; width: 166px; height: 52px; overflow: hidden; }
-.cp-horizontal-brand .cp-brand-name img { display: block; width: 220px; max-width: none; height: auto; flex-shrink: 0; transform: translateX(-54px); filter: brightness(0) invert(1); }
+.cp-brand-name { display: inline-flex; align-items: center; font-family: var(--cp-font-heading); font-size: 23px; font-weight: 800; letter-spacing: -.4px; line-height: 1; white-space: nowrap; text-shadow: -1.5px -1.5px 0 rgba(255,255,255,.96), 1.5px -1.5px 0 rgba(255,255,255,.96), -1.5px 1.5px 0 rgba(255,255,255,.96), 1.5px 1.5px 0 rgba(255,255,255,.96), 0 2px 6px rgba(15, 23, 42, .22); }
+.cp-brand-start { color: #1a73e8; }
+.cp-brand-maps { color: #d9532f; }
 .cp-horizontal-brand:focus-visible { outline: 3px solid #a9cdbc; outline-offset: 2px; }
-.cp-shell .cp-nav-links { display: flex; flex-direction: row; flex: 1 1 auto; justify-content: center; align-items: center; width: auto; min-width: 0; gap: 14px; }
-.cp-shell .cp-nav-links a { flex-direction: row; justify-content: center; flex-shrink: 0; width: auto; min-width: 0; min-height: 44px; padding: 9px 16px; gap: 9px; border-radius: 12px; font-size: 14px; color: #fff; white-space: nowrap; }
+.cp-shell .cp-header :is(.cp-nav-links, .cp-account-nav) { padding: 4px; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff24; }
+.cp-shell .cp-nav-links { display: flex; flex-direction: row; flex: 0 1 auto; justify-content: center; align-items: center; width: auto; min-width: 0; gap: 4px; margin-inline: auto; }
+.cp-shell .cp-nav-links a { flex-direction: row; justify-content: center; flex-shrink: 0; width: auto; min-width: 0; min-height: 36px; padding: 5px 13px; gap: 6px; border: 0; border-radius: 999px; background: transparent; color: #fff; font-size: 1rem; font-weight: 400; white-space: nowrap; }
 .cp-shell .cp-nav-links .cp-nav-icon { width: 23px; height: 24px !important; border-radius: 0; background: transparent; }
-.cp-shell .cp-nav-links a:hover { background: #ffffff1c; }
+.cp-shell .cp-nav-links a:hover { background: #ffffff24; }
 .cp-shell .cp-nav-links a:hover .cp-nav-icon,.cp-shell .cp-nav-links a.is-active .cp-nav-icon,.cp-shell .cp-nav-links #open-services[aria-expanded="true"] .cp-nav-icon { background: transparent; }
-.cp-shell .cp-nav-links a.is-active,.cp-shell .cp-nav-links #open-services[aria-expanded="true"] { background: #fff; color: #174d6b; font-weight: 700; box-shadow: 0 2px 8px #123c5314; }
-.cp-shell .cp-nav-links a:is(.is-active,[aria-expanded="true"])::after { content: ''; position: absolute; left: 35%; right: 35%; bottom: -5px; height: 3px; border-radius: 4px; background: #ffd15b; }
+.cp-shell .cp-nav-links a.is-active,.cp-shell .cp-nav-links #open-services[aria-expanded="true"],.cp-shell .cp-account-nav a { background: #fff; color: var(--cp-header-button-ink); font-family: 'Roboto Bold', var(--cp-font-body); font-weight: 700; box-shadow: 0 2px 8px #123c5314; }
+.cp-shell .cp-account-nav a:hover { background: #edf6fa; color: var(--cp-header-button-ink); }
 .cp-shell .cp-nav-links a:is(.is-active,[aria-expanded="true"])::before { display: none; }
-.cp-shell .cp-nav-links [data-map-nav="home"] circle { fill: #28758e; }
-.cp-shell .cp-nav-links [data-map-nav="home"].is-active .cp-nav-icon { color: #28758e; }
-.cp-shell .cp-nav-links [data-map-nav="home"].is-active circle { fill: #fff; }
-.cp-shell .cp-nav-links #open-services:is(.is-active,[aria-expanded="true"]) rect { fill: #28758e; stroke: #28758e; }
+.cp-shell .cp-nav-links [data-map-nav="home"] circle { fill: currentColor; fill-opacity: .14; }
+.cp-shell .cp-nav-links [data-map-nav="home"].is-active circle { fill: currentColor; fill-opacity: .14; }
+.cp-shell .cp-header :is(.cp-nav-links, .cp-account-nav) a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .cp-shell .cp-rail-account { position: relative; inset: auto; width: 54px; height: 54px; margin: 0; flex: 0 0 54px; }
 .cp-shell .cp-rail-account .cp-profile-avatar { width: 42px; height: 42px; font-size: 17px; }
 .cp-shell .cp-rail-account::before { border-color: #8ee9be; }
 .cp-shell .cp-account-nav { position: static; width: auto; margin: 0; flex: 0 0 auto; visibility: visible; gap: 8px; }
-.cp-shell .cp-account-link { font-size: 14px; padding: 10px 18px; background: #fff; color: #174d6b; }
-.cp-shell .cp-account-link:hover { background: #edf7ff; color: #174d6b; }
+.cp-header-guest .cp-nav .cp-account-nav { margin-inline-start: auto; }
+.cp-shell .cp-account-link { font-size: .9375rem; padding: 6px 12px; }
 .cp-shell .cp-rail-help { display: none; }
 .cp-shell .cp-map-app { inset: var(--topbar) 0 0; }
 .cp-admin-sidebar-wrap { top: var(--topbar); height: calc(100dvh - var(--topbar)); }
@@ -33,39 +42,272 @@
 .cp-shell:not(:has(.cp-map-app)) #main-content { padding-top: 0; }
 @media(max-width:1100px) {
     .cp-shell .cp-nav { gap: 18px; padding-inline: 20px; }
-    .cp-horizontal-brand { width: 191px; }
+    .cp-horizontal-brand { width: auto; }
     .cp-horizontal-brand .cp-brand-symbol { width: 38px; height: 38px; }
-    .cp-brand-name { width: 145px; }
-    .cp-horizontal-brand .cp-brand-name img { width: 192px; transform: translateX(-47px); }
+    .cp-brand-name { font-size: 20px; }
     .cp-shell .cp-nav-links { gap: 5px; }
-    .cp-shell .cp-nav-links a { padding-inline: 10px; font-size: 13px; }
+    .cp-shell .cp-nav-links a { padding-inline: 6px; gap: 5px; font-size: .9375rem; }
 }
 @media(max-width:800px) {
     .cp-admin-sidebar-wrap { position: static; height: auto; }
-}
-@media(max-width:760px) {
-    .cp-shell { --topbar: 88px; padding: var(--topbar) 0 0; }
-    .cp-shell .cp-nav { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 44px 44px; gap: 0 12px; padding: 0 12px; }
-    .cp-horizontal-brand { grid-row: 1; grid-column: 1; width: 145px; height: 38px; gap: 6px; }
-    .cp-horizontal-brand .cp-brand-symbol { width: 30px; height: 30px; }
-    .cp-brand-name { width: 109px; height: 34px; }
-    .cp-horizontal-brand .cp-brand-name img { width: 145px; transform: translateX(-36px); }
-    .cp-shell .cp-rail-account { grid-row: 1; grid-column: 2; width: 38px; height: 38px; }
-    .cp-shell .cp-rail-account .cp-profile-avatar { width: 30px; height: 30px; font-size: 13px; }
-    .cp-shell .cp-account-nav { grid-row: 1; grid-column: 2; }
-    .cp-shell .cp-account-link { padding: 9px 13px; font-size: 12px; }
-    .cp-shell .cp-nav-links { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); grid-row: 2; grid-column: 1 / -1; width: 100%; gap: 3px; overflow-x: auto; scrollbar-width: thin; padding-block: 3px; }
-    .cp-shell .cp-nav-links a { font-size: 12px; padding: 6px 4px; min-height: 38px; gap: 5px; }
-    .cp-shell .cp-nav-links .cp-nav-icon { width: 19px; height: 21px !important; }
-    .cp-shell .cp-nav-links svg { width: 19px; height: 19px; }
+    .cp-shell { --topbar: 76px; }
+    .cp-shell:has(> .cp-header-guest),
+    .cp-shell[data-page="account"],
+    .cp-shell[data-page="proposal"] { --topbar: 48px; }
+    .cp-shell:not(:has(.cp-map-app)):not([data-page="auth"]) { padding-bottom: 68px; }
+    .cp-shell .cp-nav { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 38px 38px; gap: 0 10px; padding: 0 10px; }
+    .cp-shell .cp-header-guest .cp-nav,
+    .cp-shell[data-page="account"] .cp-nav,
+    .cp-shell[data-page="proposal"] .cp-nav { grid-template-rows: 1fr; }
+    .cp-horizontal-brand { grid-row: 1; grid-column: 1; width: auto; height: 32px; gap: 7px; }
+    .cp-horizontal-brand .cp-brand-symbol { width: 25px; height: 25px; }
+    .cp-brand-name { font-size: 16px; }
+    .cp-shell .cp-rail-account { grid-row: 1; grid-column: 2; width: 32px; height: 32px; }
+    .cp-shell .cp-rail-account .cp-profile-avatar { width: 26px; height: 26px; font-size: 12.5px; }
+    .cp-shell .cp-account-nav { grid-row: 1; grid-column: 2; padding: 3px; }
+    .cp-shell .cp-account-link { font-size: 12.5px; padding: 4px 10px; }
+    .cp-shell .cp-nav-links { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; grid-row: 2; grid-column: 1 / -1; width: max-content; max-width: 100%; padding: 2px; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .cp-shell .cp-nav-links::-webkit-scrollbar { display: none; }
+    .cp-shell .cp-nav-links a { flex-direction: row; align-items: center; width: auto; padding: 4px 9px; min-height: 28px; gap: 4px; font-size: 11.5px; line-height: 1.15; }
+    .cp-shell .cp-nav-links .cp-nav-icon { width: 14px; height: 14px !important; }
+    .cp-shell .cp-nav-links svg { width: 14px; height: 14px; }
     .cp-shell .cp-map-app { bottom: 0; }
     .cp-map-app .cp-floating-search { left: 12px; right: 12px; }
     .cp-admin-masthead { display: none; }
-    .cp-shell[data-page="auth"] .cp-auth-stage { padding: 24px 14px; }
+    .cp-shell[data-page="auth"] .cp-auth-stage { padding: 20px 14px; }
+}
+@media(max-width:420px) {
+    .cp-header-guest:has(.cp-account-nav) .cp-horizontal-brand { width: auto; }
+    .cp-header-guest:has(.cp-account-nav) .cp-brand-name { font-size: 15px; }
+    .cp-shell .cp-account-nav :is(.cp-account-link, .cp-account-button) { padding-inline: 8px; }
 }
 @media(max-width:360px) {
-    .cp-shell .cp-nav-links { gap: 2px; }
-    .cp-shell .cp-nav-links a { padding-inline: 3px; gap: 4px; font-size: 11px; }
-    .cp-shell .cp-nav-links .cp-nav-icon { width: 16px; height: 18px !important; }
-    .cp-shell .cp-nav-links svg { width: 16px; height: 16px; }
+    .cp-shell .cp-nav { padding-inline: 6px; }
+    .cp-shell .cp-nav-links { gap: 1px; }
+    .cp-shell .cp-nav-links a { padding: 3px 6px; gap: 3px; font-size: 11px; }
+    .cp-shell .cp-nav-links .cp-nav-icon { width: 13px; height: 13px !important; }
+    .cp-shell .cp-nav-links svg { width: 13px; height: 13px; }
+}
+
+/* Mobile main map layout: full-screen map, floating frameless StartMaps logo, Google Maps bottom dock */
+@media(max-width:800px) {
+    .cp-shell:has(.cp-map-app) { --topbar: 0px; padding: 0; }
+    .cp-shell:has(.cp-map-app) .cp-map-app { inset: 0; }
+    .cp-shell:has(.cp-map-app) .cp-header {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        pointer-events: none;
+        z-index: 1040;
+    }
+    .cp-shell:has(.cp-map-app) .cp-header::before { display: none; }
+    .cp-shell:has(.cp-map-app) .cp-nav { display: block; min-height: 0; height: 0; padding: 0; }
+    .cp-shell:has(.cp-map-app) .cp-horizontal-brand {
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        z-index: 1050;
+        height: auto;
+        gap: 7px;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        pointer-events: auto;
+    }
+    .cp-shell:has(.cp-map-app) .cp-horizontal-brand .cp-brand-symbol {
+        width: 28px;
+        height: 28px;
+        filter: drop-shadow(0 2px 5px rgba(15, 23, 42, .22));
+    }
+    .cp-shell:has(.cp-map-app) .cp-brand-name {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        text-shadow:
+            -1.5px -1.5px 0 rgba(255, 255, 255, .96),
+             1.5px -1.5px 0 rgba(255, 255, 255, .96),
+            -1.5px  1.5px 0 rgba(255, 255, 255, .96),
+             1.5px  1.5px 0 rgba(255, 255, 255, .96),
+             0 2px 6px rgba(15, 23, 42, .2);
+    }
+    .cp-shell:has(.cp-map-app) .cp-rail-account {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        z-index: 1050;
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .18);
+        pointer-events: auto;
+    }
+    .cp-shell:has(.cp-map-app) .cp-rail-account .cp-profile-avatar { width: 34px; height: 34px; font-size: 13px; }
+    .cp-shell:has(.cp-map-app) .cp-account-nav {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        z-index: 1050;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        pointer-events: auto;
+    }
+    .cp-shell:has(.cp-map-app) .cp-account-link {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #fff;
+        background: #1a73e8;
+        box-shadow: 0 3px 10px rgba(26, 115, 232, .32);
+    }
+    .cp-shell:has(.cp-map-app) .cp-account-link:hover {
+        background: #155ec2;
+        color: #fff;
+    }
+    .cp-shell:has(.cp-map-app) .cp-nav-links,
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1045;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        align-items: center;
+        width: 100%;
+        max-width: none;
+        height: 58px;
+        margin: 0;
+        padding: 4px 6px 6px;
+        gap: 0;
+        border: 0;
+        border-top: 1px solid #f1f5f9;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, .06);
+        pointer-events: auto;
+        overflow: visible;
+    }
+    .cp-shell:has(.cp-map-app) .cp-nav-links a,
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links a {
+        position: relative;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        min-height: 48px;
+        padding: 4px 2px;
+        border-radius: 0;
+        background: transparent;
+        color: #334155;
+        font-size: 11.5px;
+        font-weight: 500;
+        box-shadow: none;
+    }
+    .cp-shell:has(.cp-map-app) .cp-nav-links .cp-nav-icon,
+    .cp-shell:has(.cp-map-app) .cp-nav-links svg,
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links .cp-nav-icon,
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links svg {
+        width: 20px;
+        height: 20px !important;
+    }
+    .cp-shell:has(.cp-map-app) .cp-nav-links [data-map-nav="home"] circle,
+    .cp-shell[data-page="account"] .cp-nav-links [data-map-nav="home"] circle,
+    .cp-shell[data-page="proposal"] .cp-nav-links [data-map-nav="home"] circle { fill: currentColor; fill-opacity: .14; }
+    .cp-shell:has(.cp-map-app) .cp-nav-links a.is-active,
+    .cp-shell:has(.cp-map-app) .cp-nav-links #open-services[aria-expanded="true"],
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links a.is-active {
+        background: transparent;
+        color: #004bc4;
+        font-weight: 700;
+        box-shadow: none;
+    }
+    .cp-shell:has(.cp-map-app) .cp-nav-links a.is-active::after,
+    .cp-shell:has(.cp-map-app) .cp-nav-links #open-services[aria-expanded="true"]::after,
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav-links a.is-active::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 2.5px;
+        border-radius: 3px;
+        background: #004bc4;
+    }
+    .cp-shell:has(.cp-map-app) .cp-floating-search {
+        position: fixed;
+        top: 56px;
+        left: 10px;
+        right: 10px;
+        bottom: auto;
+        width: auto;
+        z-index: 1044;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .cp-shell:has(.cp-map-app) .cp-floating-search::before { display: none; }
+    .cp-shell:has(.cp-map-app) .cp-map-search {
+        min-height: 44px;
+        padding: 3px 6px 3px 14px;
+        border: 1px solid rgba(255, 255, 255, .95);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .12);
+    }
+    .cp-shell:has(.cp-map-app):not(:has(> .cp-header-guest)) .cp-map-app .leaflet-bottom { bottom: 58px; }
+    .cp-shell:has(> .cp-header-guest):has(.cp-map-app) .cp-map-app .leaflet-bottom { bottom: 0; }
+    .cp-shell:has(.cp-map-app):not(:has(> .cp-header-guest)) .cp-map-app .cp-location-status { bottom: 72px; }
+    .cp-shell:has(> .cp-header-guest):has(.cp-map-app) .cp-map-app .cp-location-status { bottom: 16px; }
+    .cp-shell:has(.cp-map-app):not(:has(> .cp-header-guest)) .cp-map-app #services-panel,
+    .cp-shell:has(.cp-map-app):not(:has(> .cp-header-guest)) .cp-map-app #community-panel,
+    .cp-shell:has(.cp-map-app):not(:has(> .cp-header-guest)) .cp-map-app.community-detail-open .cp-map-sidebar {
+        bottom: 58px;
+    }
+    .cp-shell:has(.cp-map-app) .cp-map-app.directions-open .cp-map-sidebar {
+        top: 56px;
+    }
+    .cp-shell:has(.cp-map-app) .cp-map-app.directions-open .leaflet-bottom {
+        bottom: 58px;
+    }
+    .cp-shell:has(> .cp-header-guest):has(.cp-map-app) .cp-map-app.directions-open .leaflet-bottom {
+        bottom: 0;
+    }
+    .cp-shell:has(.cp-map-app) .cp-flash { bottom: 74px; }
+
+    /* Xóa khung xanh đầu trang trên điện thoại ở tất cả các giao diện khác (Tài khoản, Đóng góp, Đăng nhập, Quản trị...) */
+    .cp-shell:not(:has(.cp-map-app)) { --topbar: 0px; padding-top: 0; }
+    .cp-shell:not(:has(.cp-map-app)) .cp-header {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        pointer-events: none;
+        z-index: 1040;
+    }
+    .cp-shell:not(:has(.cp-map-app)) .cp-header::before,
+    .cp-shell:not(:has(.cp-map-app)) .cp-horizontal-brand,
+    .cp-shell:not(:has(.cp-map-app)) .cp-rail-account,
+    .cp-shell:not(:has(.cp-map-app)) .cp-account-nav {
+        display: none !important;
+    }
+    .cp-shell:not(:has(.cp-map-app)) .cp-nav {
+        display: block;
+        min-height: 0;
+        height: 0;
+        padding: 0;
+    }
 }

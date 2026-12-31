@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\BLL\PlaceReviewService;
-use App\DAL\PlaceReviewRepository;
 use App\Http\Requests\StorePlaceReviewRequest;
+use App\Repositories\PlaceReviewRepository;
+use App\Services\PlaceReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

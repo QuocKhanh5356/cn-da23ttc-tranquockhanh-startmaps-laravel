@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\DAL\CategoryRepository;
 use App\Models\Category;
+use App\Repositories\CategoryRepository;
 use Illuminate\Http\JsonResponse;
 
 class PublicCategoryController extends Controller

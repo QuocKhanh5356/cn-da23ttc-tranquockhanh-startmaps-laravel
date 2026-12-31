@@ -2,46 +2,91 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Mail\PasswordResetOtpMail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 
 class PasswordResetTest extends AuthTestCase
 {
     public function test_guest_can_view_forgot_and_reset_forms(): void
     {
-        $this->get('/forgot-password')->assertOk()->assertSee('Gửi liên kết đặt lại mật khẩu');
+        $this->get('/forgot-password')->assertOk()->assertSee('Nhận mã xác thực');
+        $this->get('/forgot-password/verify')->assertRedirect(route('password.request'));
         $this->get('/reset-password/token123?email=user%40example.com')->assertOk()->assertSee('Lưu mật khẩu mới');
     }
 
-    public function test_reset_request_does_not_disclose_whether_account_exists_and_token_is_hashed(): void
+    public function test_reset_request_sends_hashed_six_digit_otp_and_does_not_disclose_account_existence(): void
     {
-        Notification::fake();
+        Mail::fake();
         $user = User::factory()->create(['email' => 'user@example.com']);
+
         $known = $this->from('/forgot-password')->post('/forgot-password', ['email' => ' USER@EXAMPLE.COM ']);
-        $known->assertRedirect('/forgot-password')->assertSessionHas('status');
-        $message = session('status');
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user): bool {
-            $stored = DB::table('ma_dat_lai_mat_khau')->where('email', $user->email)->value('token');
-            $this->assertNotSame($notification->token, $stored);
-            $this->assertTrue(Hash::check($notification->token, $stored));
+        $known->assertRedirect(route('password.verify'))->assertSessionMissing('status');
+
+        Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use ($user): bool {
+            $this->assertTrue($mail->hasTo($user->email));
+            $this->assertMatchesRegularExpression('/^\d{6}$/', $mail->otp);
+
+            $stored = Cache::get(PasswordResetController::otpCacheKey($user->email));
+            $this->assertIsArray($stored);
+            $this->assertNotSame($mail->otp, $stored['hash']);
+            $this->assertTrue(Hash::check($mail->otp, $stored['hash']));
 
             return true;
         });
-        $this->post('/forgot-password', ['email' => 'missing@example.com'])->assertSessionHas('status', $message);
-        Notification::assertCount(1);
+
+        $this->post('/forgot-password', ['email' => 'missing@example.com'])
+            ->assertRedirect(route('password.verify'))
+            ->assertSessionMissing('status');
+        Mail::assertSentCount(1);
     }
 
-    public function test_locked_account_does_not_receive_a_reset_link(): void
+    public function test_locked_account_does_not_receive_an_otp(): void
     {
-        Notification::fake();
+        Mail::fake();
         $user = User::factory()->create(['is_active' => false]);
-        $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
-        Notification::assertNothingSent();
-        $this->assertDatabaseCount('ma_dat_lai_mat_khau', 0);
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertRedirect(route('password.verify'))
+            ->assertSessionMissing('status');
+
+        Mail::assertNothingSent();
+        $this->assertNull(Cache::get(PasswordResetController::otpCacheKey($user->email)));
+    }
+
+    public function test_valid_otp_redirects_to_reset_password_form_and_consumes_otp(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create(['email' => 'otp-user@example.com']);
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertRedirect(route('password.verify'));
+
+        $this->get(route('password.verify'))
+            ->assertOk()
+            ->assertSee('Nhập mã xác thực')
+            ->assertSee('Nhập mã xác thực đã được gửi tới email của bạn. Mã có hiệu lực trong vòng 5 phút.');
+
+        $sentOtp = null;
+        Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$sentOtp): bool {
+            $sentOtp = $mail->otp;
+
+            return true;
+        });
+
+        $this->post(route('password.verify.submit'), ['otp' => '000000'])
+            ->assertSessionHasErrors('otp');
+
+        $response = $this->post(route('password.verify.submit'), ['otp' => $sentOtp]);
+        $response->assertRedirect();
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringContainsString('/reset-password/', $location);
+        $this->assertStringContainsString('email=otp-user%40example.com', $location);
+        $this->assertNull(Cache::get(PasswordResetController::otpCacheKey($user->email)));
     }
 
     public function test_valid_reset_accepts_numeric_password_revokes_old_sessions_and_cannot_be_reused(): void
@@ -80,13 +125,15 @@ class PasswordResetTest extends AuthTestCase
         $this->assertTrue(Password::broker()->tokenExists($user, $token));
     }
 
-    public function test_reset_notification_uses_trusted_configured_url_and_vietnamese_content(): void
+    public function test_otp_email_renders_startmap_branding_code_and_security_notice(): void
     {
-        config(['app.url' => 'https://startmap.example']);
-        $user = User::factory()->create();
-        $mail = (new ResetPassword('token123'))->toMail($user);
-        $this->assertSame('Đặt lại mật khẩu StartMap', $mail->subject);
-        $this->assertStringStartsWith('https://startmap.example/reset-password/token123?', $mail->actionUrl);
-        $this->assertStringContainsString('email=', $mail->actionUrl);
+        $user = User::factory()->create(['name' => 'Trần Quốc Khánh']);
+        $mail = new PasswordResetOtpMail($user, '383717', 5);
+        $mail->assertHasSubject('[StartMaps] Mã xác thực đặt lại mật khẩu: 383717');
+        $mail->assertSeeInHtml('STARTMAPS');
+        $mail->assertSeeInHtml('Trần Quốc Khánh');
+        $mail->assertSeeInHtml('383717');
+        $mail->assertSeeInHtml('5 phút');
+        $mail->assertSeeInHtml('Lưu ý bảo mật');
     }
 }

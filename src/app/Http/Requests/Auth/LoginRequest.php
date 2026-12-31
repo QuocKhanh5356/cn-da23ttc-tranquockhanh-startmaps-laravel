@@ -2,16 +2,20 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    protected $redirectRoute = 'login';
+
     public function authorize(): bool
     {
         return true;
@@ -59,21 +63,35 @@ class LoginRequest extends FormRequest
             $seconds = RateLimiter::availableIn($key);
             throw ValidationException::withMessages([
                 'email' => "Bạn đã thử quá nhiều lần. Vui lòng đợi {$seconds} giây.",
-            ]);
+            ])->redirectTo(route('login'));
         }
 
-        // Không bật remember-me; mọi phiên đều được kiểm tra is_active qua middleware.
-        if (! Auth::guard('web')->attempt([
-            'email' => $this->validated('email'),
-            'password' => $this->validated('password'),
-            'is_active' => true,
-        ])) {
+        $email = $this->validated('email');
+        $password = $this->validated('password');
+        $user = User::query()->where('email', $email)->first();
+
+        if (! $user) {
             RateLimiter::hit($key, 60);
             throw ValidationException::withMessages([
-                'email' => 'Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',
-            ]);
+                'email' => 'Chưa có tài khoản với email này. Vui lòng kiểm tra lại email hoặc đăng ký mới.',
+            ])->redirectTo(route('login'));
         }
 
+        if (! $user->dang_hoat_dong) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản này hiện đang bị tạm khóa.',
+            ])->redirectTo(route('login'));
+        }
+
+        if (! Hash::check($password, (string) $user->getAuthPassword())) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages([
+                'password' => 'Mật khẩu không chính xác. Vui lòng kiểm tra lại hoặc chọn Quên mật khẩu.',
+            ])->redirectTo(route('login'));
+        }
+
+        Auth::guard('web')->login($user, false);
         RateLimiter::clear($key);
     }
 }

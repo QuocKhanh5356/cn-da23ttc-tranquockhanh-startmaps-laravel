@@ -27,6 +27,9 @@ export function initCommunityPanels({onPlace, onLocate}) {
     function show(kind, notify = true) {
         if (notify) shell.dispatchEvent(new CustomEvent('map-drawer-open', {detail: 'community'}));
         current = kind;
+        panel.style.top = '';
+        panel.style.height = '';
+        panel.style.borderRadius = '';
         panel.hidden = false;
         shell.classList.add('community-open');
         title.textContent = kind === 'saved' ? 'Đã lưu' : 'Đóng góp';
@@ -116,20 +119,29 @@ export function initCommunityPanels({onPlace, onLocate}) {
             event.preventDefault(); load(current, url.href);
         }
     });
-    content.addEventListener('submit', event => {
+    content.addEventListener('submit', async event => {
         const form = event.target;
         if (!form.matches('.cp-saved-place form')) return;
         event.preventDefault();
+        const card = form.closest('.cp-saved-place');
+        const grid = card?.parentElement;
         cache.delete('saved');
-        load('saved', form.action, {method: 'POST', body: new FormData(form)});
-    });
-    document.getElementById('detail-save-form')?.addEventListener('submit', event => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const body = new FormData(form);
-        cache.delete('saved');
-        show('saved');
-        load('saved', form.action, {method: 'POST', body});
+        card?.remove();
+        if (grid && !grid.querySelector('.cp-saved-place')) {
+            grid.innerHTML = '<section class="cp-saved-empty"><h2>Chưa có địa điểm đã lưu</h2><p class="cp-saved-empty-hint">Nhấn Lưu tại địa điểm yêu thích</p></section>';
+        }
+        try {
+            await fetch(form.action, {
+                method: 'DELETE',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            });
+        } catch {
+            load('saved', '/saved');
+        }
     });
     const initial = document.getElementById('personal-panel');
     if (initial) {

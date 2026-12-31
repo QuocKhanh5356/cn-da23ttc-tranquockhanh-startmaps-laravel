@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Proposals;
 
-use App\BLL\ProposalService;
 use App\Models\Place;
+use App\Services\ProposalService;
 use Illuminate\Database\QueryException;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
@@ -186,8 +186,8 @@ class ProposalSubmissionTest extends ProposalTestCase
     public function test_only_owner_can_read_proposal_and_list_excludes_other_users(): void
     {
         $place = $this->proposal();
-        $this->get('/my-proposals')->assertOk()->assertSee($place->name);
-        $this->get('/my-proposals/'.$place->id)->assertOk()->assertSee('Chờ duyệt');
+        $this->get('/my-proposals')->assertOk()->assertSee($place->name)->assertSee('Chờ duyệt');
+        $this->get('/my-proposals/'.$place->id)->assertOk()->assertSee($place->name)->assertDontSee('Chờ duyệt');
         $this->actingAs($this->other)->get('/my-proposals')->assertOk()->assertDontSee($place->name);
         $this->get('/my-proposals/'.$place->id)->assertNotFound();
         $this->actingAs($this->admin)->get('/my-proposals/'.$place->id)->assertNotFound();

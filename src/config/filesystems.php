@@ -31,14 +31,14 @@ return [
     'disks' => [
         'category_images' => [
             'driver' => 'local',
-            'root' => storage_path('app/category-images'),
+            'root' => storage_path('app/anhdichvu'),
             'serve' => false,
             'visibility' => 'private',
             'throw' => true,
         ],
         'avatars' => [
             'driver' => 'local',
-            'root' => storage_path('app/avatars'),
+            'root' => storage_path('app/anhdaidien'),
             'serve' => false,
             'visibility' => 'private',
             'throw' => true,
@@ -47,7 +47,7 @@ return [
         // Không đặt dưới public hoặc app/private (local disk có route serve riêng).
         'place_images' => [
             'driver' => 'local',
-            'root' => storage_path('app/place-images'),
+            'root' => storage_path('app/anhdiadiem'),
             'serve' => false,
             'visibility' => 'private',
             'throw' => true,

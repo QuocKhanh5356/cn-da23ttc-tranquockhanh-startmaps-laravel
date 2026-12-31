@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\BLL\ProposalService;
-use App\DAL\CategoryRepository;
-use App\DAL\ProposalRepository;
 use App\Http\Requests\ProposalIndexRequest;
 use App\Http\Requests\StoreProposalRequest;
+use App\Repositories\CategoryRepository;
+use App\Repositories\ProposalRepository;
+use App\Services\ProposalService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -49,5 +50,38 @@ class ProposalController extends Controller
         $place = $repository->ownedDetail($request->user('web')->id, $proposal);
 
         return view('contributions.show', compact('place'));
+    }
+
+    public function updateImages(Request $request, string $proposal, ProposalRepository $repository, ProposalService $service): RedirectResponse
+    {
+        $place = $repository->ownedDetail($request->user('web')->id, $proposal);
+        $validated = $request->validate([
+            'images' => ['required', 'array', 'min:1', 'max:3'],
+            'images.*' => ['bail', 'required', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
+        ], [
+            'images.required' => 'Vui lòng chọn ít nhất 1 ảnh.',
+            'images.max' => 'Chỉ được tải lên tối đa 3 ảnh.',
+            'images.*.image' => 'Tệp tải lên phải là hình ảnh.',
+            'images.*.max' => 'Mỗi ảnh không được vượt quá 2MB.',
+        ]);
+
+        $service->replaceImages($place, $validated['images']);
+
+        return back()->with('status', 'Đã cập nhật ảnh địa điểm.');
+    }
+
+    public function destroy(Request $request, string $proposal, ProposalRepository $repository, ProposalService $service): JsonResponse|RedirectResponse
+    {
+        $userId = $request->user('web')->id;
+        $place = $repository->ownedDetail($userId, $proposal);
+        $service->remove($place);
+
+        if ($request->expectsJson()) {
+            ['counts' => $counts] = $repository->listing($userId, ['status' => 'all', 'q' => '', 'sort' => 'latest']);
+
+            return response()->json(['deleted' => true, 'counts' => $counts]);
+        }
+
+        return redirect()->route('proposals.index')->with('status', 'Đã xóa đóng góp khỏi danh sách.');
     }
 }

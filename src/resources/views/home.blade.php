@@ -1,3 +1,3 @@
 @extends('layouts.map')
-@section('title', 'Khám phá địa điểm | StartMap')
+@section('title', 'StartMaps')
 @section('page', 'home')

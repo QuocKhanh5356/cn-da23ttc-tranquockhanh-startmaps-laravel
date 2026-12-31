@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Admin;
 
-use App\BLL\AdminPlaceImagesService;
 use App\Models\Category;
 use App\Models\Place;
 use App\Models\User;
+use App\Services\AdminPlaceImagesService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
